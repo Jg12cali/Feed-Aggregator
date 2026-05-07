@@ -1,4 +1,4 @@
 {
   "db_url": "postgres://juangranados:@localhost:5432/gator?sslmode=disable",
-  "current_user_name": "Juan"
+  "current_user_name": "biden"
 }

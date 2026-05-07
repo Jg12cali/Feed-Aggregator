@@ -1,19 +1,20 @@
 import { eq } from "drizzle-orm";
 import { db } from "../index.js";
-import { users } from "../schema.js";
-import { listen } from "node:quic";
+import { users, type User } from "../schema.js";
 
-// For createuser i like handeling the errros back here because i like keeping the main line clean
-// i would say let me just throw my own error instead of exiting though with a clean message to the user 
+type DatabaseError = {
+  cause?: {
+    constraint_name?: string;
+  };
+};
 
 
-
-export async function createUser(name: string) {
+export async function createUser(name: string): Promise<User> {
   try {
     const [result] = await db.insert(users).values({ name }).returning();
     return result;
-  } catch (err: any) {
-   const constraint = err?.cause?.constraint_name;
+  } catch (err) {
+    const constraint = (err as DatabaseError).cause?.constraint_name;
     if (constraint === 'users_name_unique') {
       console.error(`Error: username "${name}" already exists.`);
     } else if (constraint === 'users_name_not_numeric') {  
@@ -27,9 +28,9 @@ export async function createUser(name: string) {
 }
 
 
-export async function getUser(name: string) {
+export async function getUser(name: string): Promise<User> {
   const [result] = await db
-    .select({ user: users.name })
+    .select()
     .from(users)
     .where(eq(users.name, name));
 
@@ -37,19 +38,18 @@ export async function getUser(name: string) {
     throw new Error(`User "${name}" does not exist.`);
   }
 
-  const { user } = result;
-  return user;
+  return result;
 }
 
 
-export async function deleteAllUsers(){
+export async function deleteAllUsers(): Promise<void> {
 
   await db.delete(users)
 
 
 }
 
-export async function getUsers(){
+export async function getUsers(): Promise<User[]> {
   
   return await db
     .select()
@@ -58,5 +58,4 @@ export async function getUsers(){
 }
 
   
-
 

@@ -8,6 +8,34 @@
       "when": 1776913724498,
       "tag": "0000_sturdy_liz_osborn",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1777139449191,
+      "tag": "0001_huge_maverick",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1777761457133,
+      "tag": "0002_lush_tyger_tiger",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1777769286810,
+      "tag": "0003_neat_gunslinger",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1777900000000,
+      "tag": "0004_feed_follows",
+      "breakpoints": true
     }
   ]
 }

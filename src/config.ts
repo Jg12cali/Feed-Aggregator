@@ -1,18 +1,23 @@
 import fs from "fs";
 import path from "path";
 
-type Config = {
+export type Config = {
   dbUrl: string;
   currentUserName: string;
 };
 
-export function setUser(userName: string) {
+type RawConfig = {
+  db_url?: unknown;
+  current_user_name?: unknown;
+};
+
+export function setUser(userName: string): void {
   const config = readConfig();
   config.currentUserName = userName;
   writeConfig(config);
 }
 
-function validateConfig(rawConfig: any) {
+function validateConfig(rawConfig: RawConfig): Config {
   if (!rawConfig.db_url || typeof rawConfig.db_url !== "string") {
     throw new Error("db_url is required in config file");
   }
@@ -31,20 +36,20 @@ function validateConfig(rawConfig: any) {
   return config;
 }
 
-export function readConfig() {
+export function readConfig(): Config {
   const fullPath = getConfigFilePath();
 
   const data = fs.readFileSync(fullPath, "utf-8");
-  const rawConfig = JSON.parse(data);
+  const rawConfig = JSON.parse(data) as RawConfig;
 
   return validateConfig(rawConfig);
 }
 
-function getConfigFilePath() {
+function getConfigFilePath(): string {
   return path.resolve(process.cwd(), "gatorconfig.json");
 }
 
-function writeConfig(config: Config) {
+function writeConfig(config: Config): void {
   const fullPath = getConfigFilePath();
 
   const rawConfig = {

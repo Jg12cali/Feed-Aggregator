@@ -1,5 +1,7 @@
-import { type CommandsRegistry, registerCommand, runCommand } from "./commands/commands.js";
-import { handlerLogin } from "./commands/users.js";
+import { type CommandsRegistry, registerCommand, runCommand } from "./Commands/main.js";
+import { handlerAgg } from "./Commands/aggregation.js";
+import { handlerLogin, handlerRegister, handlerReset, handlerUsers } from "./Commands/users.js";
+import { handlerAddFeed, handlerFeeds, handlerFollow, handlerFollowing } from "./Commands/aggregation.js";
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -14,6 +16,16 @@ async function main(): Promise<void> {
   const commandsRegistry: CommandsRegistry = {};
 
   registerCommand(commandsRegistry, "login", handlerLogin);
+  registerCommand(commandsRegistry, "register", handlerRegister);
+  registerCommand(commandsRegistry, "delete", handlerReset);
+  registerCommand(commandsRegistry, "list", handlerUsers)
+  registerCommand(commandsRegistry, "agg", handlerAgg);
+  registerCommand(commandsRegistry, "add-feed", handlerAddFeed)
+  registerCommand(commandsRegistry, "show-feeds", handlerFeeds)
+  registerCommand(commandsRegistry, "follow", handlerFollow)
+  registerCommand(commandsRegistry, "following", handlerFollowing)
+
+
 
   try {
     await runCommand(commandsRegistry, cmdName, ...cmdArgs);
