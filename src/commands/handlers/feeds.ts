@@ -1,25 +1,23 @@
-import { createFeed, fetchFeed, getFeedByURL } from "../db/queries/feeds.js";
-import { getUser } from "../db/queries/users.js";
-import { readConfig } from "../config.js";
-import { type Feed, type User } from "../db/schema.js";
-import { createFeedFollow, getFeedFollowsForUser } from "../db/queries/feed_follows.js";
-import { getFeedsWithUsers } from "../db/queries/helper.js";
+import { readConfig } from "../../config.js";
+import { type Feed, type User } from "../../db/schema.js";
+import { createFeed, getFeedByURL } from "../../db/queries/feeds.js";
+import { createFeedFollow, getFeedFollowsForUser } from "../../db/queries/feed_follows.js";
+import { getFeedsWithUsers } from "../../db/queries/helper.js";
+import { getUser } from "../../db/queries/users.js";
 
 
-export async function handlerAgg(_: string): Promise<void> {
-  const feedURL = "https://www.wagslane.dev/index.xml";
+type UserCommandHandler = (
+  cmdName: string,
+  user: User,
+  ...args: string[]
+) => Promise<void>;
 
-  const feedData = await fetchFeed(feedURL);
-  const feedDataStr = JSON.stringify(feedData, null, 2);
-  console.log(feedDataStr);
-}
-
-
-export async function handlerAddFeed(cmdName:string, Feedname: string, Feedurl: string): Promise<void> {
-  if (!Feedname || !Feedurl) {
+export async function handlerAddFeed(cmdName: string, ...args: string[]): Promise<void> {
+  if (args.length !== 2) {
     throw new Error(`usage: ${cmdName} <name> <url>`);
   }
 
+  const [Feedname, Feedurl] = args
   const config = readConfig()
    
   const currentUser = config.currentUserName 
@@ -31,12 +29,9 @@ export async function handlerAddFeed(cmdName:string, Feedname: string, Feedurl: 
 
   printFeed(feedEntry, userEntry)
   console.log(`${feedFollow.username} is now following ${feedFollow.feed}`)
-
-
 }
 
 function printFeed (feed: Feed, user: User): void {
-
       console.log(`
       ID: ${feed.id}
       Created At: ${feed.createdAt}
@@ -45,25 +40,17 @@ function printFeed (feed: Feed, user: User): void {
       URL: ${feed.url}
       User: ${user.name}
       `)
-
 }
 
-
 export async function handlerFeeds(): Promise<void> {
-
   const joinedData = await getFeedsWithUsers()
 
   for(const joinedRow of joinedData){
-
     console.log(`Feedname: ${joinedRow.feeds.name}`)
     console.log(`Feedurl: ${joinedRow.feeds.url}`)
     console.log(`User: ${joinedRow.users.name}`)
     console.log("----------")
-
-   
-
   }
-
 }
 
 export async function handlerFollow(cmdName: string, ...args: string[]): Promise<void> {

@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { db } from "../index.js";
+import { db } from "../client.js";
 import { feedFollows, feeds, users } from "../schema.js";
 
 export type FeedFollowWithNames = {

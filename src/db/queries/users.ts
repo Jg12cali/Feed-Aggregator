@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db } from "../index.js";
+import { db } from "../client.js";
 import { users, type User } from "../schema.js";
 
 type DatabaseError = {
@@ -58,4 +58,3 @@ export async function getUsers(): Promise<User[]> {
 }
 
   
-

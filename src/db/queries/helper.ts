@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { db } from "../index.js";
+import { db } from "../client.js";
 import { feeds, users, type Feed, type User } from "../schema.js";
 
 export type UserFeedJoin = {

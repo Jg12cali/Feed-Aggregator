@@ -1,6 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
 import { eq } from "drizzle-orm";
-import { db } from "../index.js";
+import { db } from "../client.js";
 import { feeds, type Feed } from "../schema.js";
 
 type DatabaseError = {
@@ -129,7 +129,6 @@ export async function getFeedByURL(url: string): Promise<Feed> {
 
 
   
-
 
 
 

@@ -1,5 +1,5 @@
-import { setUser, readConfig } from "../config.js";
-import { createUser, getUser, deleteAllUsers, getUsers} from "../db/queries/users.js";
+import { setUser, readConfig } from "../../config.js";
+import { createUser, getUser, deleteAllUsers, getUsers} from "../../db/queries/users.js";
 
 export async function handlerLogin(cmdName: string, ...args: string[]): Promise<void> {
   if (args.length !== 1) {
@@ -73,7 +73,6 @@ export async function handlerReset(): Promise<void> {
 
 
 }
-
 
 
 
