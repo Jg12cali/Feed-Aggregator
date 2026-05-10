@@ -37,7 +37,7 @@ export async function handlerRegister(cmdName: string, ...args: string[]): Promi
 
 }
 
-export async function handlerUsers(): Promise<void> {
+export async function handlerListUsers(): Promise<void> {
 
     const config = readConfig()
    
@@ -73,6 +73,5 @@ export async function handlerReset(): Promise<void> {
 
 
 }
-
 
 

@@ -1,7 +1,19 @@
-import { type CommandsRegistry, registerCommand, runCommand } from "./Commands/main/registry.js";
+import {
+  type CommandsRegistry,
+  registerCommand,
+  runCommand,
+} from "./Commands/main/registry.js";
+import { middlewareLoggedIn } from "./Commands/main/middleware.js";
 import { handlerAgg } from "./Commands/handlers/aggregation.js";
-import { handlerLogin, handlerRegister, handlerReset, handlerUsers } from "./Commands/handlers/users.js";
-import { handlerAddFeed, handlerFeeds, handlerFollow, handlerFollowing } from "./Commands/handlers/feeds.js";
+import { handlerLogin, handlerRegister, handlerReset, handlerListUsers } from "./Commands/handlers/users.js";
+import {
+  handlerAddFeed,
+  handlerListFeedsWithUsers,
+  handlerFollow,
+  handlerUnfollow,
+  handlerListCurrentUserFeedFollows,
+  handlerBrowse,
+} from "./Commands/handlers/feeds.js";
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -18,13 +30,14 @@ async function main(): Promise<void> {
   registerCommand(commandsRegistry, "login", handlerLogin);
   registerCommand(commandsRegistry, "register", handlerRegister);
   registerCommand(commandsRegistry, "delete", handlerReset);
-  registerCommand(commandsRegistry, "list", handlerUsers)
+  registerCommand(commandsRegistry, "list", handlerListUsers)
   registerCommand(commandsRegistry, "agg", handlerAgg);
-  registerCommand(commandsRegistry, "add-feed", handlerAddFeed)
-  registerCommand(commandsRegistry, "show-feeds", handlerFeeds)
-  registerCommand(commandsRegistry, "follow", handlerFollow)
-  registerCommand(commandsRegistry, "following", handlerFollowing)
-
+  registerCommand(commandsRegistry, "feeds", handlerListFeedsWithUsers)
+  registerCommand(commandsRegistry, "follow", middlewareLoggedIn(handlerFollow))
+  registerCommand(commandsRegistry, "unfollow", middlewareLoggedIn(handlerUnfollow))
+  registerCommand(commandsRegistry, "following", middlewareLoggedIn(handlerListCurrentUserFeedFollows))
+  registerCommand(commandsRegistry, "browse", middlewareLoggedIn(handlerBrowse))
+  registerCommand(commandsRegistry,"addfeed", middlewareLoggedIn(handlerAddFeed));
 
 
   try {

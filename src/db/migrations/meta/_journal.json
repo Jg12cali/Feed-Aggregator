@@ -36,6 +36,20 @@
       "when": 1777900000000,
       "tag": "0004_feed_follows",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1778353199148,
+      "tag": "0005_large_payback",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1778420226815,
+      "tag": "0006_workable_mandroid",
+      "breakpoints": true
     }
   ]
 }

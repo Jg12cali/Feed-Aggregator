@@ -1,7 +1,8 @@
 import { XMLParser } from "fast-xml-parser";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "../client.js";
 import { feeds, type Feed } from "../schema.js";
+import { createPost } from "./posts.js";
 
 type DatabaseError = {
   cause?: {
@@ -22,8 +23,8 @@ export type RSSFeed = {
 export type RSSItem = {
   title: string;
   link: string;
-  description: string;
-  pubDate: string;
+  description?: string;
+  pubDate?: string;
 };
 
 
@@ -42,7 +43,6 @@ export async function fetchFeed(feedURL: string): Promise<RSSFeed> {
       !channel ||
       !channel.title ||
       !channel.link ||
-      !channel.description ||
       !channel.item ) {
     throw new Error("failed to parse channel");
   }
@@ -55,17 +55,20 @@ export async function fetchFeed(feedURL: string): Promise<RSSFeed> {
         channel: {
           title: title,
           link: link,
-          description: description,
+          description: description ?? "",
           item:[]
         }
       }
 
       for(let item of items) {
-        if(!item.title || !item.link || !item.description || !item.pubDate) continue
+        const itemUrl = typeof item.link === "string" ? item.link : item.link?.href;
 
-        const {title, link, description, pubDate} = item
+        if(!item.title || !itemUrl) continue
 
-        rss.channel.item.push({title, link, description, pubDate})
+        const {title, description} = item
+        const pubDate = item.pubDate ?? item.published ?? item.updated ?? item["dc:date"]
+
+        rss.channel.item.push({title, link: itemUrl, description, pubDate})
       }
 
       return rss
@@ -128,8 +131,60 @@ export async function getFeedByURL(url: string): Promise<Feed> {
 }
 
 
-  
+export async function markFeedFetched(feedId: string): Promise<void> {
+  await db
+    .update(feeds)
+    .set({ last_fetched_at: new Date().toISOString()})
+    .where(eq(feeds.id, feedId));
+}
+
+
+export async function getNextFeedToFetch(): Promise<Feed> {
+  const [feed] = await db
+    .select()
+    .from(feeds)
+    .orderBy(sql`${feeds.last_fetched_at} ASC NULLS FIRST`)
+    .limit(1);
+
+  if (!feed) {
+    throw new Error("no feeds found");
+  }
+
+  return feed;
+}
 
 
 
+export async function scrapeFeeds(): Promise<void>  {
+   const nextFeed = await getNextFeedToFetch()
 
+   await markFeedFetched(nextFeed.id)
+
+   const feedOb = await fetchFeed(nextFeed.url)
+
+   for (const item of feedOb.channel.item) {
+      await createPost({
+        title: item.title,
+        url: item.link,
+        description: item.description,
+        publishedAt: parsePublishedAt(item.pubDate),
+        feedId: nextFeed.id,
+      })
+   }
+
+
+}
+
+function parsePublishedAt(pubDate: string | undefined): Date | null {
+  if (!pubDate) {
+    return null;
+  }
+
+  const date = new Date(pubDate);
+
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+
+  return date;
+}

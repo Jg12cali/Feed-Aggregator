@@ -70,3 +70,29 @@ export async function getFeedFollowsForUser(userId: string): Promise<FeedFollowW
     .innerJoin(feeds, eq(feedFollows.feedId, feeds.id))
     .where(eq(feedFollows.userId, userId));
 }
+
+export async function deleteFeedFollow(
+  userId: string,
+  feedURL: string,
+): Promise<FeedFollowWithNames> {
+  const [feedFollow] = await db
+    .select({
+      id: feedFollows.id,
+      createdAt: feedFollows.createdAt,
+      updatedAt: feedFollows.updatedAt,
+      username: users.name,
+      feed: feeds.name,
+    })
+    .from(feedFollows)
+    .innerJoin(users, eq(feedFollows.userId, users.id))
+    .innerJoin(feeds, eq(feedFollows.feedId, feeds.id))
+    .where(and(eq(feedFollows.userId, userId), eq(feeds.url, feedURL)));
+
+  if (!feedFollow) {
+    throw new Error(`current user does not follow feed with url "${feedURL}"`);
+  }
+
+  await db.delete(feedFollows).where(eq(feedFollows.id, feedFollow.id));
+
+  return feedFollow;
+}
