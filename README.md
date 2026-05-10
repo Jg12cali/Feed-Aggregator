@@ -160,7 +160,7 @@ Posts are ordered newest first by their published date.
 ```sh
 npm start -- addfeed "TechCrunch" "https://techcrunch.com/feed/"
 npm start -- addfeed "Hacker News" "https://news.ycombinator.com/rss"
-npm start -- addfeed "Boot.dev Blog" "https://www.boot.dev/blog/index.xml"
+
 ```
 
 ## Development
